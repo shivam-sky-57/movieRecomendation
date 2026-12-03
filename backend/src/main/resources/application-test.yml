@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:16:///cinematch_test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+  data:
+    redis:
+      host: localhost
+      port: 6370
+  flyway:
+    enabled: true
+  jpa:
+    show-sql: true
+    open-in-view: false
+  ai:
+    openai:
+      api-key: test-groq-key-not-real
+      base-url: https://api.groq.com/openai
+    google:
+      genai:
+        embedding:
+          api-key: test-google-key-not-real
+    vectorstore:
+      redis:
+        initialize-schema: false
+
+cinematch:
+  jwt:
+    secret: test-secret-that-is-at-least-256-bits-long-for-hs256-algorithm-padding
+    expiry-ms: 3600000
+    refresh-expiry-ms: 86400000
+  tmdb:
+    api-key: test-tmdb-key
+    base-url: http://localhost:9999
+
+logging:
+  level:
+    com.cinematch: DEBUG

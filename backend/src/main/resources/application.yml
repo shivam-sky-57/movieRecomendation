@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: cinematch-backend
+  profiles:
+    active: local
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  ai:
+    # ── Groq ── chat/LLM explanations only (OpenAI-compatible endpoint)
+    openai:
+      api-key: ${GROQ_API_KEY:not-set}
+      base-url: https://api.groq.com/openai
+      chat:
+        options:
+          model: ${GROQ_MODEL:qwen/qwen3.8-27b}
+      # Disable OpenAI's autoconfigured embedding model — we use Google's
+      embedding:
+        enabled: false
+    # ── Google Gemini ── embeddings only (gemini-embedding-001, 3072 dims)
+    google:
+      genai:
+        embedding:
+          api-key: ${GOOGLE_API_KEY:not-set}
+          text:
+            model: gemini-embedding-001
+            task-type: RETRIEVAL_DOCUMENT
+    vectorstore:
+      redis:
+        index: movie-embeddings
+        prefix: "doc:"
+        initialize-schema: true
+
+cinematch:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-change-in-production-must-be-256-bits}
+    expiry-ms: ${JWT_EXPIRY_MS:900000}
+    refresh-expiry-ms: ${REFRESH_TOKEN_EXPIRY_MS:604800000}
+  ranking:
+    vector-weight: 0.7
+    preference-weight: 0.3
+  tmdb:
+    api-key: ${TMDB_API_KEY:not-set}
+    base-url: https://api.themoviedb.org/3
+  embedding:
+    # gemini-embedding-001 outputs 3072 dimensions
+    dimensions: 3072
+
+logging:
+  level:
+    com.cinematch: INFO
+    org.springframework.ai: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN

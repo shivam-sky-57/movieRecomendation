@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CineMatch — API Tester</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0f0f1a; color: #e2e8f0; min-height: 100vh; }
+    .header { background: #1a1a2e; padding: 20px 32px; border-bottom: 1px solid #2d2d4e; }
+    .header h1 { font-size: 1.5rem; color: #a78bfa; }
+    .header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - 65px); }
+    .sidebar { background: #1a1a2e; border-right: 1px solid #2d2d4e; padding: 16px; overflow-y: auto; }
+    .sidebar h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .1em; color: #64748b; margin-bottom: 12px; }
+    .btn-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+    .btn { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85rem; text-align: left; transition: all .15s; }
+    .btn-primary { background: #7c3aed; color: white; }
+    .btn-primary:hover { background: #6d28d9; }
+    .btn-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .btn-secondary:hover { background: #263345; }
+    .btn-danger { background: #7f1d1d; color: #fca5a5; }
+    .btn-danger:hover { background: #991b1b; }
+    .token-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 16px; }
+    .token-box label { font-size: 0.75rem; color: #64748b; display: block; margin-bottom: 4px; }
+    .token-box input { background: transparent; border: none; color: #a78bfa; font-size: 0.75rem; width: 100%; outline: none; }
+    .main { display: flex; flex-direction: column; overflow: hidden; }
+    .request-panel { padding: 20px 24px; border-bottom: 1px solid #2d2d4e; display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    .method-badge { padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; min-width: 60px; text-align: center; }
+    .GET { background: #052e16; color: #4ade80; }
+    .POST { background: #172554; color: #93c5fd; }
+    .url-display { flex: 1; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; color: #e2e8f0; min-width: 200px; font-family: monospace; }
+    .panels { display: grid; grid-template-columns: 1fr 1fr; flex: 1; overflow: hidden; }
+    .panel { display: flex; flex-direction: column; overflow: hidden; }
+    .panel-header { padding: 10px 20px; background: #1a1a2e; border-bottom: 1px solid #2d2d4e; font-size: 0.8rem; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
+    .panel-header .status { font-size: 0.8rem; }
+    .status-2 { color: #4ade80; }
+    .status-4, .status-5 { color: #f87171; }
+    .panel-body { flex: 1; overflow: auto; padding: 16px 20px; }
+    textarea { width: 100%; height: 100%; background: #0f172a; border: none; color: #e2e8f0; font-family: monospace; font-size: 0.82rem; resize: none; outline: none; line-height: 1.6; }
+    pre { font-family: monospace; font-size: 0.82rem; white-space: pre-wrap; word-break: break-word; line-height: 1.6; color: #e2e8f0; }
+    .key { color: #93c5fd; }
+    .string { color: #86efac; }
+    .number { color: #fbbf24; }
+    .bool { color: #f472b6; }
+    .null { color: #94a3b8; }
+    .divider { width: 1px; background: #2d2d4e; }
+    .send-btn { padding: 8px 20px; background: #7c3aed; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85rem; white-space: nowrap; }
+    .send-btn:hover { background: #6d28d9; }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tag { font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+    .tag-auth { background: #422006; color: #fed7aa; }
+    .tag-open { background: #052e16; color: #bbf7d0; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎬 CineMatch API Tester</h1>
+  <p>Open this page at: <strong>http://localhost:8080/test-ui.html</strong></p>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="token-box">
+      <label>JWT Token (paste after login)</label>
+      <input id="tokenInput" type="text" placeholder="eyJ..." oninput="updateToken()" />
+    </div>
+
+    <h2>Auth</h2>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="load('register')">Register <span class="tag tag-open">open</span></button>
+      <button class="btn btn-secondary" onclick="load('login')">Login <span class="tag tag-open">open</span></button>
+    </div>
+
+    <h2>Movies</h2>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="load('browse')">Browse Movies <span class="tag tag-open">open</span></button>
+      <button class="btn btn-secondary" onclick="load('browse_filter')">Browse + Filters <span class="tag tag-open">open</span></button>
+      <button class="btn btn-secondary" onclick="load('movie_detail')">Movie Detail <span class="tag tag-open">open</span></button>
+      <button class="btn btn-secondary" onclick="load('similar')">Similar Movies <span class="tag tag-open">open</span></button>
+    </div>
+
+    <h2>Recommendations</h2>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="load('recommend')">Natural Language Search <span class="tag tag-open">open</span></button>
+      <button class="btn btn-primary" onclick="load('recommend_filter')">Search + Filters <span class="tag tag-open">open</span></button>
+      <button class="btn btn-primary" onclick="load('recommend_auth')">Personalised (login first) <span class="tag tag-auth">auth</span></button>
+    </div>
+
+    <h2>Interactions</h2>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="load('like')">Like a Movie <span class="tag tag-auth">auth</span></button>
+      <button class="btn btn-secondary" onclick="load('watch')">Mark as Watched <span class="tag tag-auth">auth</span></button>
+      <button class="btn btn-secondary" onclick="load('watchlist_add')">Add to Watchlist <span class="tag tag-auth">auth</span></button>
+      <button class="btn btn-secondary" onclick="load('dislike')">Dislike a Movie <span class="tag tag-auth">auth</span></button>
+    </div>
+
+    <h2>My Account</h2>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="load('history')">Watch History <span class="tag tag-auth">auth</span></button>
+      <button class="btn btn-secondary" onclick="load('watchlist')">My Watchlist <span class="tag tag-auth">auth</span></button>
+      <button class="btn btn-secondary" onclick="load('profile')">My Profile <span class="tag tag-auth">auth</span></button>
+    </div>
+
+    <h2>Admin</h2>
+    <div class="btn-group">
+      <button class="btn btn-danger" onclick="load('ingest')">Ingest Movies from TMDB <span class="tag tag-auth">admin</span></button>
+    </div>
+
+    <h2>Error Cases</h2>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="load('err_401')">No token → 401</button>
+      <button class="btn btn-secondary" onclick="load('err_404')">Unknown ID → 404</button>
+      <button class="btn btn-secondary" onclick="load('err_409')">Duplicate email → 409</button>
+      <button class="btn btn-secondary" onclick="load('err_400')">Weak password → 400</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="request-panel">
+      <span id="methodBadge" class="method-badge GET">GET</span>
+      <div id="urlDisplay" class="url-display">http://localhost:8080/api/movies</div>
+      <button class="send-btn" id="sendBtn" onclick="sendRequest()">▶ Send</button>
+    </div>
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-header">Request Body (JSON)</div>
+        <div class="panel-body">
+          <textarea id="requestBody" placeholder="No body for GET requests"></textarea>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="panel">
+        <div class="panel-header">
+          Response
+          <span id="statusBadge" class="status"></span>
+        </div>
+        <div class="panel-body">
+          <pre id="responseBody">Click a request in the sidebar, then press ▶ Send</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE = '';  // served from same origin as backend
+let currentMethod = 'GET';
+let currentUrl = BASE + '/api/movies';
+let token = '';
+
+function updateToken() {
+  token = document.getElementById('tokenInput').value.trim();
+}
+
+const REQUESTS = {
+  register: {
+    method: 'POST', url: '/api/auth/register',
+    body: { email: 'user@cinematch.com', password: 'Test1234', name: 'Movie Fan' }
+  },
+  login: {
+    method: 'POST', url: '/api/auth/login',
+    body: { email: 'user@cinematch.com', password: 'Test1234' },
+    hint: '👉 Copy the accessToken value and paste it into the JWT Token box above'
+  },
+  browse: { method: 'GET', url: '/api/movies?page=0&size=10' },
+  browse_filter: { method: 'GET', url: '/api/movies?genre=Drama&language=en&minRating=7.0&page=0&size=10' },
+  movie_detail: { method: 'GET', url: '/api/movies/1' },
+  similar: { method: 'GET', url: '/api/movies/1/similar' },
+  recommend: {
+    method: 'POST', url: '/api/recommendations',
+    body: { query: 'tense slow-burn mystery thriller from the 2010s, not too violent', topN: 5 }
+  },
+  recommend_filter: {
+    method: 'POST', url: '/api/recommendations',
+    body: { query: 'feel-good comedy with heart', language: 'en', yearFrom: 2015, minRating: 7.0, topN: 5 }
+  },
+  recommend_auth: {
+    method: 'POST', url: '/api/recommendations',
+    body: { query: 'something dark and psychological', topN: 5 },
+    auth: true
+  },
+  like: {
+    method: 'POST', url: '/api/movies/1/interactions',
+    body: { action: 'LIKED', rating: 9 }, auth: true
+  },
+  watch: {
+    method: 'POST', url: '/api/movies/2/interactions',
+    body: { action: 'WATCHED' }, auth: true
+  },
+  watchlist_add: {
+    method: 'POST', url: '/api/movies/3/interactions',
+    body: { action: 'ADDED_TO_WATCHLIST' }, auth: true
+  },
+  dislike: {
+    method: 'POST', url: '/api/movies/4/interactions',
+    body: { action: 'DISLIKED' }, auth: true
+  },
+  history: { method: 'GET', url: '/api/users/me/history?page=0&size=10', auth: true },
+  watchlist: { method: 'GET', url: '/api/users/me/watchlist?page=0&size=10', auth: true },
+  profile: { method: 'GET', url: '/api/users/me', auth: true },
+  ingest: {
+    method: 'POST', url: '/api/admin/movies/ingest',
+    body: { pages: 3 }, auth: true,
+    hint: '⚠️ Requires ADMIN role. Register first, then run this SQL in Docker:\ndocker exec cinematch-postgres psql -U cinematch -c "UPDATE users SET role=\'ADMIN\' WHERE email=\'user@cinematch.com\';"'
+  },
+  err_401: { method: 'GET', url: '/api/users/me/history' },
+  err_404: { method: 'GET', url: '/api/movies/999999' },
+  err_409: {
+    method: 'POST', url: '/api/auth/register',
+    body: { email: 'user@cinematch.com', password: 'Test1234', name: 'Dup' }
+  },
+  err_400: {
+    method: 'POST', url: '/api/auth/register',
+    body: { email: 'bademail', password: 'x', name: '' }
+  },
+};
+
+function load(key) {
+  const req = REQUESTS[key];
+  if (!req) return;
+
+  currentMethod = req.method;
+  currentUrl = BASE + req.url;
+
+  document.getElementById('methodBadge').textContent = req.method;
+  document.getElementById('methodBadge').className = 'method-badge ' + req.method;
+  document.getElementById('urlDisplay').textContent = BASE + req.url;
+
+  const bodyEl = document.getElementById('requestBody');
+  if (req.body) {
+    bodyEl.value = JSON.stringify(req.body, null, 2);
+  } else {
+    bodyEl.value = '';
+  }
+
+  const responseEl = document.getElementById('responseBody');
+  if (req.hint) {
+    responseEl.innerHTML = `<span style="color:#fbbf24">${req.hint}</span>\n\nPress ▶ Send when ready.`;
+  } else if (req.auth && !token) {
+    responseEl.innerHTML = `<span style="color:#f87171">⚠️ This endpoint requires authentication.\nLog in first, then paste the accessToken into the JWT Token box.</span>`;
+  } else {
+    responseEl.textContent = 'Press ▶ Send';
+  }
+
+  document.getElementById('statusBadge').textContent = '';
+}
+
+async function sendRequest() {
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending…';
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  const bodyText = document.getElementById('requestBody').value.trim();
+  let options = { method: currentMethod, headers };
+  if (currentMethod === 'POST' && bodyText) {
+    options.body = bodyText;
+  }
+
+  const start = Date.now();
+  try {
+    const response = await fetch(currentUrl, options);
+    const elapsed = Date.now() - start;
+    const data = await response.text();
+
+    // Status badge
+    const statusEl = document.getElementById('statusBadge');
+    statusEl.textContent = `${response.status} ${response.statusText} · ${elapsed}ms`;
+    const cls = String(response.status)[0];
+    statusEl.className = `status status-${cls}`;
+
+    // Pretty print JSON
+    try {
+      const json = JSON.parse(data);
+      document.getElementById('responseBody').innerHTML = syntaxHighlight(JSON.stringify(json, null, 2));
+
+      // Auto-extract and show token hint
+      if (json.accessToken) {
+        document.getElementById('tokenInput').value = json.accessToken;
+        token = json.accessToken;
+        document.getElementById('responseBody').innerHTML +=
+          '\n\n<span style="color:#4ade80">✅ Token auto-filled in the JWT box above!</span>';
+      }
+    } catch {
+      document.getElementById('responseBody').textContent = data;
+    }
+  } catch (err) {
+    document.getElementById('responseBody').innerHTML =
+      `<span style="color:#f87171">❌ Connection failed: ${err.message}\n\nMake sure the backend is running on port 8080.</span>`;
+    document.getElementById('statusBadge').textContent = 'Error';
+    document.getElementById('statusBadge').className = 'status status-5';
+  }
+
+  btn.disabled = false;
+  btn.textContent = '▶ Send';
+}
+
+function syntaxHighlight(json) {
+  return json
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, (match) => {
+      let cls = 'number';
+      if (/^"/.test(match)) cls = /:$/.test(match) ? 'key' : 'string';
+      else if (/true|false/.test(match)) cls = 'bool';
+      else if (/null/.test(match)) cls = 'null';
+      return `<span class="${cls}">${match}</span>`;
+    });
+}
+
+// Load browse by default
+load('browse');
+</script>
+</body>
+</html>

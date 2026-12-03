@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${DB_NAME:cinematch}?options=-c%20TimeZone%3DUTC
+    username: ${DB_USER:cinematch}
+    password: ${DB_PASSWORD:changeme}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-init-sql: "SET TIME ZONE 'UTC'"
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  jpa:
+    show-sql: true
+  ai:
+    google:
+      genai:
+        embedding:
+          api-key: ${GOOGLE_API_KEY:not-set}
+
+logging:
+  level:
+    com.cinematch: DEBUG
+  file:
+    name: d:/MovieRecommender/movieRecomendation/backend/app.log
